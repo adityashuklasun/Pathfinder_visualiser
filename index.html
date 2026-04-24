@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathfinding Algorithm Visualizer | CS Project</title>
+    <meta name="description" content="Interactive visualization of BFS, DFS, Dijkstra's and A* pathfinding algorithms. A Computer Science exploratory project.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div id="particles-bg"></div>
+
+    <header id="main-header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00d4ff"/>
+                                <stop offset="100%" style="stop-color:#7c3aed"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <h1>Pathfinding <span class="gradient-text">Visualizer</span></h1>
+            </div>
+        </div>
+
+        <nav class="controls" id="controls-nav">
+            <div class="control-group">
+                <label for="algorithm-select">Algorithm</label>
+                <div class="select-wrapper">
+                    <select id="algorithm-select">
+                        <option value="bfs">Breadth-First Search</option>
+                        <option value="dfs">Depth-First Search</option>
+                        <option value="dijkstra">Dijkstra's Algorithm</option>
+                        <option value="astar">A* Search</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="speed-select">Speed</label>
+                <div class="select-wrapper">
+                    <select id="speed-select">
+                        <option value="fast">Fast</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="slow">Slow</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="maze-select">Maze Pattern</label>
+                <div class="select-wrapper">
+                    <select id="maze-select">
+                        <option value="recursive">Recursive Division</option>
+                        <option value="random">Random Walls</option>
+                        <option value="spiral">Spiral</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="visualize-btn" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Visualize
+                </button>
+                <button id="maze-btn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Generate Maze
+                </button>
+                <button id="clear-btn" class="btn btn-ghost">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    Clear All
+                </button>
+                <button id="clear-path-btn" class="btn btn-ghost">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+                    Clear Path
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="stats-bar" id="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">Algorithm</div>
+                <div class="stat-value" id="stat-algo">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Nodes Visited</div>
+                <div class="stat-value" id="stat-visited">
+                    <span class="stat-number">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Path Length</div>
+                <div class="stat-value" id="stat-path">
+                    <span class="stat-number">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Time Taken</div>
+                <div class="stat-value" id="stat-time">
+                    <span class="stat-number">0</span><span class="stat-unit">ms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend-bar" id="legend-bar">
+            <div class="legend-item">
+                <div class="legend-color start-node"></div>
+                <span>Start Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color end-node"></div>
+                <span>End Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color wall-node"></div>
+                <span>Wall</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color visited-node"></div>
+                <span>Visited</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color path-node"></div>
+                <span>Shortest Path</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color unvisited-node"></div>
+                <span>Unvisited</span>
+            </div>
+        </div>
+
+        <div id="grid-container"></div>
+
+        <div class="info-panel" id="info-panel">
+            <div class="info-card">
+                <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    How to Use
+                </h3>
+                <ul>
+                    <li><strong>Draw Walls:</strong> Click & drag on empty cells</li>
+                    <li><strong>Move Start/End:</strong> Drag the green or red nodes</li>
+                    <li><strong>Visualize:</strong> Select algorithm & click Visualize</li>
+                    <li><strong>Maze:</strong> Auto-generate maze patterns</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    Algorithm Guide
+                </h3>
+                <ul>
+                    <li><strong>BFS:</strong> Guarantees shortest path — explores level by level</li>
+                    <li><strong>DFS:</strong> Explores as deep as possible first — no shortest path guarantee</li>
+                    <li><strong>Dijkstra's:</strong> Optimal for weighted graphs — explores by distance</li>
+                    <li><strong>A*:</strong> Uses heuristics — fastest optimal pathfinder</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer">
+        <p>Pathfinding Algorithm Visualizer — CSE Exploratory Course Project</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
